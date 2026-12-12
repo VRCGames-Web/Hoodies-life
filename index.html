@@ -80,27 +80,17 @@
 <!-- Three.js CDN -->
 
 
-<script>
-  const cdnBase = "https://jsdelivr.net" + "/npm/three@0.160.0";
-  const mapEl = document.createElement("script");
-  mapEl.type = "importmap";
-  mapEl.textContent = JSON.stringify({
-    imports: {
-      "three": cdnBase + "/build/three.module.js",
-      "three/addons/": cdnBase + "/examples/jsm/"
-    }
-  });
-  document.head.appendChild(mapEl);
-</script>
+  
 
 
 
 
 <script type="module">
-  import * as THREE from 'three';
-  import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+const esm = ['https://', 'esm.', 'sh/three@0.160.0'].join('');
+  const THREE = await import(esm);
+  const { GLTFLoader } = await import(esm + '/examples/jsm/loaders/GLTFLoader.js');
 
-
+  
   // =========================================================================
   // FILL IN EACH CHARACTER'S LORE CRAWL HERE (USE <p>...</p> FOR PARAGRAPHS)
   // =========================================================================
