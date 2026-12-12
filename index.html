@@ -85,10 +85,9 @@
 
 
 
-<script type="module">
-const esm = ['https://', 'esm.', 'sh/three@0.160.0'].join('');
-  const THREE = await import(esm);
-  const { GLTFLoader } = await import(esm + '/examples/jsm/loaders/GLTFLoader.js');
+<script src="https://cloudflare.com"></script>
+<script src="https://jsdelivr.net"></script>
+<script>
 
   
   // =========================================================================
@@ -273,7 +272,7 @@ scene.add(stack);
 cashPickups.push(stack);
 });
 // 3. Load Ludo Characters
-const loader = new GLTFLoader();
+const loader = new THREE.GLTFLoader();
 let playerModel = null;
 let spinTimer = 0;
 const baseHeight = 1.0;
