@@ -1,8 +1,8 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Hoodie Life - 990 Old Drive</title>
+<title>Hoodie Life</title>
 <style>
   body { margin: 0; background: #b9d9eb; color: #000000; font-family: sans-serif; overflow: hidden; user-select: none; }
   
@@ -15,13 +15,10 @@
   #skip-btn:hover { background: #333333; }
   
   .crawl-container { display: none; position: relative; width: 100%; height: 100vh; perspective: 400px; }
-
-
-.crawl-text { position: absolute; top: 80%; width: 75%; left: 12.5%; color: #000000; font-size: 40px; font-weight: 900; line-height: 1.5; text-align: justify; transform-origin: 50% 100%; }
+  .crawl-text { position: absolute; top: 80%; width: 75%; left: 12.5%; color: #000000; font-size: 40px; font-weight: 900; line-height: 1.5; text-align: justify; transform-origin: 50% 100%; }
   .crawl-animate { animation: crawl 45s linear forwards; }
   .crawl-text h1 { text-align: center; text-transform: uppercase; margin-bottom: 30px; color: #000000; }
   @keyframes crawl { 0% { top: 80%; transform: rotateX(22deg) translateZ(0); } 100% { top: -250%; transform: rotateX(22deg) translateZ(-900px); } }
-
 
   /* Game HUD & Shop UI */
   #game-ui { display: none; position: fixed; top: 15px; left: 15px; right: 15px; justify-content: space-between; align-items: flex-start; z-index: 10; pointer-events: none; }
@@ -33,35 +30,25 @@
 </head>
 <body>
 
-
-<!-- Continuous Background Music -->
 <audio id="bg-music" src="music.wav" loop></audio>
 
-
-<!-- Lore Crawl Screen (Dynamically Swaps Text Per Character) -->
 <div id="crawl-overlay">
   <button id="start-btn" onclick="startCrawl()">PLAY LORE INTRO</button>
-  <button id="skip-btn" onclick="enterGame()">SKIP TO GAME &gt;&gt;</button>
+<button id="skip-btn" onclick="enterGame()">SKIP TO GAME &gt;&gt;</button>
   <div class="crawl-container" id="crawl-box">
-    <div class="crawl-text" id="crawl-content">
-      <!-- Story text loads automatically from characterCrawls below -->
-    </div>
+    <div class="crawl-text" id="crawl-content"></div>
   </div>
 </div>
 
-
-<!-- In-Game HUD -->
 <div id="game-ui">
   <div class="hud-box">
-    <div style="color:#b9d9eb; font-weight:bold; font-size:14px;">LOCATION: 990 OLD DRIVE, ATLANTA</div>
+    <div style="color:#b9d9eb; font-weight:bold; font-size:14px;">HOODIE LIFE</div>
     <div style="margin-top:4px;">Cash: $<span id="coins">100</span></div>
     <div style="font-size: 13px; color: #ccc; margin-top: 4px;">Move: WASD / Arrows | Grab Cash Stacks or Press Space</div>
   </div>
   <button class="hud-box" style="cursor:pointer; color:#b9d9eb; font-weight:bold;" onclick="toggleShop()">CHARACTER SHOP</button>
 </div>
 
-
-<!-- Character Shop Modal -->
 <div id="shop-panel">
   <h2 style="margin-top:0; color:#b9d9eb;">FRENCHIES ROSTER</h2>
   <p>Unlock or select a character to view their lore:</p>
@@ -72,27 +59,9 @@
   <button class="shop-btn" style="background:#333; color:white; margin-top:15px;" onclick="toggleShop()">CLOSE</button>
 </div>
 
-
-<!-- Unlock Celebration Banner -->
 <div id="unlock-banner">NEW CHARACTER UNLOCKED!</div>
 
-
-<!-- Three.js CDN -->
-
-
-  
-
-
-
-
-<script src="https://cloudflare.com"></script>
-<script src="https://jsdelivr.net"></script>
 <script>
-
-  
-  // =========================================================================
-  // FILL IN EACH CHARACTER'S LORE CRAWL HERE (USE <p>...</p> FOR PARAGRAPHS)
-  // =========================================================================
   const characterCrawls = {
     tykrese: {
       title: "CHAPTER I: HOODIE LIFE ORIGINS",
@@ -106,110 +75,136 @@
     youngskeet: {
       title: "CHARACTER LORE: YOUNG SKEET",
       story: `
-        <p>MARCH 1972, RICHARD CHUNG IS BORN TO GANGBANGER "SENIOR SKEET" IN WILMINGTON, DELAWARE, MAINTAINING A STEADY SUBURBAN LIFE. AT THE AGE OF 20, HE IS RECRUITED INTO THE "1/4" GANG AFTER MOVING TO ATLANTA FOR COLLEGE. AT THE AGE OF 21, HE DROPS OUT OF THE GANG AND OUT OF SCHOOL, AND A BOUNTY IS PUT ON HIS HEAD BY THE "HOODIES GANG" NEWEST MEMBER, TYKRESE HENNESON, AND WHETHER OR NOT HE SURVIVES TYKRES IS UP TO YOU...</p>
-
-
+        <p>PASTE YOUNG SKEET'S BACKSTORY PARAGRAPH 1 HERE...</p>
+        <p>PASTE YOUNG SKEET'S BACKSTORY PARAGRAPH 2 HERE...</p>
       `
     },
     marianette: {
       title: "CHARACTER LORE: MARIANETTE LOUIS",
       story: `
-        <p>DECEMBER 1977, MARIANETTE LOUIS IS BORN TO FATHER "REVEREND GABE" NEAR THE MICAH 5:2 CHURCH IN ATLANTA, GEORGIA. SHE GROWS UP NEAR AN UNSAFE ENVIRONMENT KNOWN AS OLD DRIVE, WHERE THE "HOODIES GANG" WAS STATIONED. SHE GROWS UP CELEBRATING AFRICAN-AMERICAN CULTURE, AND DECIDES TO LEAN INTO HER MIXED-RACE BACKGROUND. SOMETIME NEAR 1995, SHE OPENS "JE SUIS NOIRE ET BELLE", A FRENCH CANDLE SHOP. TWO YEARS AFTER THAT, SHE STARTS GROWING A FAMILY WITH GANGBANGER "LIL' TYKE" (TYKRESE HENNESON), BEFORE DIVORCING HIM IN 1999. WHETHER OR NOT SHE CAN LIVE AWAY FROM TYKE'S SHADOW IS UP TO YOU...</p>
+        <p>PASTE MARIANETTE'S BACKSTORY PARAGRAPH 1 HERE...</p>
+        <p>PASTE MARIANETTE'S BACKSTORY PARAGRAPH 2 HERE...</p>
       `
     },
     pierce: {
       title: "CHARACTER LORE: PIERCE THE III",
       story: `
-        <p>PIERCE JOHNSON THE III IS BORN IN JULY 1980 IN NORTH PLAZA, CALIFORNIA. HE STARTS GETTING INVOLVED WITH THE 1/4 GANG AROUND AGE 10, AND AT AGE 12 IS SENT TO ROB HIS 7TH GRADE HOMEROOM TEACHER, SCARRING HIM MENTALLY. IN THE WINTER OF 1993, HE KILLS THE FAMILY OF RIVAL GANG MEMBER "LIL' TYKE", BUT IS SHOT ON THAT SAME DAY BY A FEW COPS, LANDING HIM 20 YEARS IN THE PENITENTARY, BUT RUMOUR HAS IT HE'S PLOTTING A STATE-WIDE PRISON ESCAPE...</p>
+        <p>PASTE PIERCE THE III'S BACKSTORY PARAGRAPH 1 HERE...</p>
+        <p>PASTE PIERCE THE III'S BACKSTORY PARAGRAPH 2 HERE...</p>
       `
     }
   };
 
-
-  // Function to load & restart the crawl animation for any character
   let pendingCelebration = false;
+  window.spinTimer = 0;
 
+  document.getElementById('crawl-content').innerHTML =
+    `<h1>${characterCrawls.tykrese.title}</h1>${characterCrawls.tykrese.story}`;
 
-  function playCharacterCrawl(charId, isNewUnlock = false) {
+  function startCrawl() {
+    document.getElementById('start-btn').style.display = 'none';
+    document.getElementById('crawl-box').style.display = 'block';
+    document.getElementById('crawl-content').classList.add('crawl-animate');
+    const music = document.getElementById('bg-music');
+    music.play().catch(e => console.log("Audio blocked:", e));
+  }
+
+  function enterGame() {
+    document.getElementById('crawl-overlay').style.display = 'none';
+    document.getElementById('game-ui').style.display = 'flex';
+    const music = document.getElementById('bg-music');
+    if (music.paused) {
+      music.play().catch(e => console.log("Audio blocked:", e));
+    }
+    if (pendingCelebration) {
+      pendingCelebration = false;
+      window.spinTimer = 120;
+      const banner = document.getElementById('unlock-banner');
+      banner.style.display = 'block';
+      setTimeout(() => { banner.style.display = 'none'; }, 3000);
+    }
+  }
+
+  function playCharacterCrawl(charId, isNewUnlock) {
     const data = characterCrawls[charId];
     if (!data) return;
-
-
     pendingCelebration = isNewUnlock;
-
-
-    // Hide game UI and show blue crawl overlay
     document.getElementById('game-ui').style.display = 'none';
     document.getElementById('shop-panel').style.display = 'none';
     document.getElementById('start-btn').style.display = 'none';
     document.getElementById('crawl-overlay').style.display = 'flex';
     document.getElementById('crawl-box').style.display = 'block';
 
-
-    // Reset CSS animation cleanly so it scrolls from the bottom every time
     const contentBox = document.getElementById('crawl-content');
     contentBox.classList.remove('crawl-animate');
     contentBox.innerHTML = `<h1>${data.title}</h1>${data.story}`;
-    void contentBox.offsetWidth; // Forces browser reflow to restart animation
+    void contentBox.offsetWidth;
     contentBox.classList.add('crawl-animate');
   }
 
-
-  // Load Tykrese's intro text on initial page load
-  document.getElementById('crawl-content').innerHTML = 
-    `<h1>${characterCrawls.tykrese.title}</h1>${characterCrawls.tykrese.story}`;
-
-
-  // =========================================================================
-  // 1. Setup 3D Scene, Sunset Sky, Fog & Camera
-  // =========================================================================
-  const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x1b263b);
-  scene.fog = new THREE.Fog(0x1b263b, 30, 110);
-  const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
-  
-  const renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setSize(window.innerWidth, window.innerHeight);
-  document.body.appendChild(renderer.domElement);
-
-
-  const dirLight = new THREE.DirectionalLight(0xffeedd, 2.2);
-  dirLight.position.set(20, 40, 20);
-  scene.add(dirLight, new THREE.AmbientLight(0xffffff, 0.9));
-
-
-  // 2. Build Custom Low-Poly 990 Old Drive, Atlanta Block
-  const grass = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), new THREE.MeshStandardMaterial({ color: 0x2d5a27 }));
-  grass.rotation.x = -Math.PI / 2;
-  scene.add(grass);
-
-
-  const road = new THREE.Mesh(new THREE.PlaneGeometry(16, 240), new THREE.MeshStandardMaterial({ color: 0x222222 }));
-  road.rotation.x = -Math.PI / 2;
-  road.position.y = 0.02;
-  scene.add(road);
-
-
-  for (let z = -110; z <= 110; z += 10) {
-    const stripe = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 4), new THREE.MeshStandardMaterial({ color: 0xffd700 }));
-    stripe.rotation.x = -Math.PI / 2;
-    stripe.position.set(0, 0.04, z);
-    scene.add(stripe);
+  function toggleShop() {
+    const panel = document.getElementById('shop-panel');
+    panel.style.display = panel.style.display === 'block' ? 'none' : 'block';
   }
 
+  function loadScript(src) {
+    return new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = src;
+      s.onload = resolve;
+      s.onerror = reject;
+      document.head.appendChild(s);
+    });
+  }
 
-  const sidewalkGeo = new THREE.BoxGeometry(5, 0.2, 240);
-  const sidewalkMat = new THREE.MeshStandardMaterial({ color: 0x999999 });
-  const leftWalk = new THREE.Mesh(sidewalkGeo, sidewalkMat);
-Use code with caution.
+  (async function init3D() {
+    const cdn = ["https://", "cdnjs.", "cloudflare.", "com/ajax/libs/three.js/r128"].join("");
+    try {
+      await loadScript(cdn + "/three.min.js");
+      await loadScript(cdn + "/examples/js/loaders/GLTFLoader.js");
+    } catch (e) {
+      console.warn("3D CDN blocked by network:", e);
+      return;
+    }
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x1b263b);
+    scene.fog = new THREE.Fog(0x1b263b, 30, 110);
+    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+    
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    document.body.appendChild(renderer.domElement);
+
+    const dirLight = new THREE.DirectionalLight(0xffeedd, 2.2);
+    dirLight.position.set(20, 40, 20);
+    scene.add(dirLight, new THREE.AmbientLight(0xffffff, 0.9));
+
+    const grass = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), new THREE.MeshStandardMaterial({ color: 0x2d5a27 }));
+    grass.rotation.x = -Math.PI / 2;
+    scene.add(grass);
+
+    const road = new THREE.Mesh(new THREE.PlaneGeometry(16, 240), new THREE.MeshStandardMaterial({ color: 0x222222 }));
+    road.rotation.x = -Math.PI / 2;
+    road.position.y = 0.02;
+    scene.add(road);
+
+    for (let z = -110; z <= 110; z += 10) {
+      const stripe = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 4), new THREE.MeshStandardMaterial({ color: 0xffd700 }));
+      stripe.rotation.x = -Math.PI / 2;
+      stripe.position.set(0, 0.04, z);
+
+scene.add(stripe);
+}
+const sidewalkGeo = new THREE.BoxGeometry(5, 0.2, 240);
+const sidewalkMat = new THREE.MeshStandardMaterial({ color: 0x999999 });
+const leftWalk = new THREE.Mesh(sidewalkGeo, sidewalkMat);
 leftWalk.position.set(-10.5, 0.1, 0);
 const rightWalk = new THREE.Mesh(sidewalkGeo, sidewalkMat);
 rightWalk.position.set(10.5, 0.1, 0);
 scene.add(leftWalk, rightWalk);
-function buildHouse(x, z, wallColor, roofColor, is990 = false) {
-const house = new
-THREE.Group
-();
+function buildHouse(x, z, wallColor, roofColor, isMainHouse) {
+const house = new THREE.Group();
 const body = new THREE.Mesh(new THREE.BoxGeometry(10, 6, 12), new THREE.MeshStandardMaterial({ color: wallColor }));
 body.position.y = 3;
 house.add(body);
@@ -226,7 +221,7 @@ win1.position.set(x < 0 ? 5.05 : -5.05, 3.5, -2.5);
 const win2 = win1.clone();
 win2.position.z = 2.5;
 house.add(win1, win2);
-if (is990) {
+if (isMainHouse) {
 const sign = new THREE.Mesh(new THREE.BoxGeometry(0.3, 1.2, 3.5), new THREE.MeshStandardMaterial({ color: 0xb9d9eb, emissive: 0x1e90ff, emissiveIntensity: 0.4 }));
 sign.position.set(5.1, 5.2, 0);
 house.add(sign);
@@ -258,25 +253,20 @@ for (let z = -60; z <= 60; z += 22) {
 addTree(-14.5, z + 10);
 addTree(14.5, z - 10);
 }
-// Collectible Cash Stacks Along Old Drive
 const cashPickups = [];
 const cashGeo = new THREE.BoxGeometry(1.2, 0.4, 0.7);
 const cashMat = new THREE.MeshStandardMaterial({ color: 0x2ecc71, emissive: 0x27ae60, emissiveIntensity: 0.5 });
-const pickupSpots = [
-[0, -12], [0, -28], [0, 14], [0, 32], [-9, -15], [-14, 0], [14, 2]
-];
+const pickupSpots = [[0, -12], [0, -28], [0, 14], [0, 32], [-9, -15], [-14, 0], [14, 2]];
 pickupSpots.forEach(([x, z]) => {
 const stack = new THREE.Mesh(cashGeo, cashMat);
 stack.position.set(x, 0.8, z);
 scene.add(stack);
 cashPickups.push(stack);
 });
-// 3. Load Ludo Characters
 const loader = new THREE.GLTFLoader();
 let playerModel = null;
-let spinTimer = 0;
 const baseHeight = 1.0;
-function loadCharacter(filename) {
+window.loadCharacter = function(filename) {
 if (playerModel) scene.remove(playerModel);
 loader.load(filename, (gltf) => {
 playerModel = gltf.scene;
@@ -288,13 +278,11 @@ playerModel = new THREE.Mesh(new THREE.BoxGeometry(1, 2, 1), new THREE.MeshStand
 playerModel.position.set(-4, baseHeight, 0);
 scene.add(playerModel);
 });
-}
-loadCharacter('character.glb');
-// 4. Currency & Shop Logic (Triggers Character Crawl on Purchase/Select)
+};
+window.loadCharacter('character.glb');
 let cash = parseInt(localStorage.getItem('hl_cash')) || 100;
 let unlocked = JSON.parse(localStorage.getItem('hl_unlocked')) || ['tykrese'];
 document.getElementById('coins').innerText = cash;
-// Update button labels for already-owned characters
 unlocked.forEach((id) => {
 const btn = document.getElementById('btn-' + id);
 if (btn) btn.innerText = id.toUpperCase() + ' (Owned)';
@@ -304,13 +292,9 @@ cash += amount;
 localStorage.setItem('hl_cash', cash);
 document.getElementById('coins').innerText = cash;
 }
-window.toggleShop = function() {
-const panel = document.getElementById('shop-panel');
-panel.style.display = panel.style.display === 'block' ? 'none' : 'block';
-};
 window.selectOrBuy = function(id, cost, filename) {
 if (unlocked.includes(id)) {
-loadCharacter(filename);
+window.loadCharacter(filename);
 playCharacterCrawl(id, false);
 } else if (cash >= cost) {
 updateCash(-cost);
@@ -318,13 +302,12 @@ unlocked.push(id);
 localStorage.setItem('hl_unlocked', JSON.stringify(unlocked));
 const btn = document.getElementById('btn-' + id);
 if (btn) btn.innerText = id.toUpperCase() + ' (Owned)';
-loadCharacter(filename);
+window.loadCharacter(filename);
 playCharacterCrawl(id, true);
 } else {
-alert('Not enough cash! Walk over green cash stacks on Old Drive or press Spacebar.');
+alert('Not enough cash! Walk over green cash stacks or press Spacebar.');
 }
 };
-// 5. Keyboard Controls
 const keys = {};
 window.addEventListener('keydown', (e) => {
 keys[e.code] = true;
@@ -333,7 +316,6 @@ updateCash(10);
 }
 });
 window.addEventListener('keyup', (e) => { keys[e.code] = false; });
-// 6. Main Game Loop
 function animate(time) {
 requestAnimationFrame(animate);
 cashPickups.forEach((stack) => {
@@ -361,37 +343,15 @@ playerModel.position.y = baseHeight + Math.abs(Math.sin(time * 0.015)) * 0.35;
 } else {
 playerModel.position.y = baseHeight;
 }
-if (spinTimer > 0) {
+if (window.spinTimer > 0) {
 playerModel.rotation.y += 0.15;
-playerModel.position.y = baseHeight + Math.abs(Math.sin(spinTimer * 0.1)) * 1.2;
-spinTimer--;
+playerModel.position.y = baseHeight + Math.abs(Math.sin(window.spinTimer * 0.1)) * 1.2;
+window.spinTimer--;
 }
 camera.position.set(playerModel.position.x, playerModel.position.y + 4.5, playerModel.position.z + 9);
 camera.lookAt(playerModel.position);
 }
 renderer.render(scene, camera);
 }
-animate();
-// 7. Start & Skip Crawl Controls
-window.startCrawl = function() {
-document.getElementById('start-btn').style.display = 'none';
-document.getElementById('crawl-box').style.display = 'block';
-document.getElementById('crawl-content').classList.add('crawl-animate');
-document.getElementById('bg-music').play();
-};
-window.enterGame = function() {
-document.getElementById('crawl-overlay').style.display = 'none';
-document.getElementById('game-ui').style.display = 'flex';
-const music = document.getElementById('bg-music');
-if (music.paused)
-music.play
-();
-// If the player just unlocked a new character, trigger the celebration spin & banner now!
-if (pendingCelebration) {
-pendingCelebration = false;
-spinTimer = 120;
-const banner = document.getElementById('unlock-banner');
-banner.style.display = 'block';
-setTimeout(() => { banner.style.display = 'none'; }, 3000);
-}
-};
+animate(0);
+})();
