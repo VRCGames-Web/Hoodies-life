@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Hoodies 990 — 990 Old Drive, Atlanta</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: #1b281e; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; color: #fff;
+  }
+  #gameCanvas {
+    position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; z-index: 1;
+  }
+
+  #topTitle {
+    position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 10;
+    background: rgba(10, 12, 16, 0.88); border: 1.5px solid #f5c542;
+    padding: 8px 20px; border-radius: 999px; font-weight: 800; letter-spacing: 0.6px;
+    font-size: 14px; text-transform: uppercase; box-shadow: 0 6px 20px rgba(0,0,0,0.45);
+    pointer-events: none; white-space: nowrap;
+  }
+  #topTitle span { color: #f5c542; }
+
+  #hudLeft {
+    position: fixed; top: 14px; left: 14px; z-index: 10;
+    display: flex; flex-direction: column; gap: 10px; max-width: 315px;
+  }
+  .panel {
+    background: rgba(10, 12, 16, 0.88); border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 12px; padding: 12px 14px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+  }
+  .statRow { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 14px; font-weight: 700; }
+  .statRow:last-child { margin-bottom: 0; }
+  .cashVal { color: #4ade80; font-size: 17px; }
+  .cloutVal { color: #f5c542; }
+  .barBg { width: 100%; height: 8px; background: rgba(255,255,255,0.12); border-radius: 999px; overflow: hidden; margin-top: 4px; }
+  .barFillHealth { height: 100%; width: 100%; background: linear-gradient(90deg, #ef4444, #22c55e); transition: width 0.15s; }
+  .barFillClout { height: 100%; width: 0%; background: linear-gradient(90deg, #f59e0b, #fde047); transition: width 0.25s; }
+
+  #objectiveBox { border: 1.5px solid #f5c542; }
+  #objectiveBox h3 { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #f5c542; margin-bottom: 4px; }
+  #objectiveText { font-size: 13px; line-height: 1.35; color: #f1f5f9; font-weight: 600; }
+
+  #hudRight {
+    position: fixed; top: 14px; right: 14px; z-index: 10;
+    display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
+  }
+  .btn {
+    background: rgba(15, 23, 42, 0.94); color: #fff; border: 1px solid rgba(255,255,255,0.25);
+    padding: 8px 13px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .btn:hover { border-color: #f5c542; }
+  .btnRoster { border-color: #38bdf8; color: #bae6fd; }
+
+  #minimapWrap {
+    position: fixed; bottom: 16px; right: 16px; z-index: 10;
+    background: rgba(10, 12, 16, 0.92); border: 1.5px solid rgba(255,255,255,0.24);
+    border-radius: 14px; padding: 8px; box-shadow: 0 10px 28px rgba(0,0,0,0.55);
+  }
+  #minimapLabel { font-size: 10px; font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase; color: #cbd5e1; margin-bottom: 5px; text-align: center; }
+  #minimapCanvas { display: block; width: 190px; height: 190px; border-radius: 8px; background: #18231a; }
+
+  #controlsHint {
+    position: fixed; bottom: 16px; left: 16px; z-index: 10;
+    background: rgba(10, 12, 16, 0.85); border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 10px; padding: 9px 12px; font-size: 12px; color: #cbd5e1; line-height: 1.45;
+  }
+  #controlsHint b { color: #fff; }
+
+  #interactPrompt {
+    position: fixed; bottom: 96px; left: 50%; transform: translateX(-50%); z-index: 15;
+    background: rgba(15, 23, 42, 0.96); border: 2px solid #f5c542; color: #fff;
+    padding: 10px 20px; border-radius: 999px; font-weight: 800; font-size: 14px;
+    display: none; cursor: pointer; box-shadow: 0 8px 25px rgba(0,0,0,0.55);
+  }
+
+  #toast {
+    position: fixed; top: 64px; left: 50%; transform: translateX(-50%); z-index: 25;
+    background: rgba(15, 23, 42, 0.95); border: 1px solid #38bdf8; color: #fff;
+    padding: 9px 18px; border-radius: 10px; font-size: 13px; font-weight: 700;
+    opacity: 0; pointer-events: none; transition: opacity 0.25s;
+  }
+
+  .modalBackdrop {
+    position: fixed; inset: 0; z-index: 30; background: rgba(0,0,0,0.78);
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modalCard {
+    background: #0f172a; border: 1.5px solid #f5c542; border-radius: 16px;
+    width: 100%; max-width: 540px; max-height: 88vh; overflow-y: auto;
+    padding: 22px; box-shadow: 0 20px 50px rgba(0,0,0,0.75);
+  }
+  .modalCard h2 { font-size: 20px; color: #f5c542; margin-bottom: 4px; }
+  .modalCard p.sub { font-size: 13px; color: #94a3b8; margin-bottom: 16px; }
+  .trackOption {
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 12px; padding: 12px 14px; margin-bottom: 10px;
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  }
+  .trackInfo h4 { font-size: 15px; margin-bottom: 2px; color: #f8fafc; }
+  .trackInfo span { font-size: 12px; color: #94a3b8; display: block; }
+  .recordBtn {
+    background: #f5c542; color: #0f172a; border: none; border-radius: 8px;
+    padding: 8px 14px; font-weight: 800; font-size: 13px; cursor: pointer; white-space: nowrap;
+  }
+  .recordBtn.unlocked { background: #38bdf8; color: #0f172a; }
+  .recordBtn.active { background: #22c55e; color: #052e16; }
+  .recordBtn:disabled { background: #334155; color: #64748b; cursor: not-allowed; }
+  .closeModalBtn {
+    width: 100%; margin-top: 8px; padding: 10px; border-radius: 10px;
+    background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22);
+    color: #fff; font-weight: 700; cursor: pointer;
+  }
+
+  #loreModal .modalCard {
+    border-color: #38bdf8;
+    background: linear-gradient(165deg, #0b1120 0%, #1e1b4b 100%);
+  }
+  .loreBadge {
+    display: inline-block; background: rgba(56, 189, 248, 0.2); border: 1px solid #38bdf8;
+    color: #7dd3fc; font-size: 11px; font-weight: 800; letter-spacing: 1px;
+    text-transform: uppercase; padding: 3px 10px; border-radius: 999px; margin-bottom: 8px;
+  }
+  #loreCharName { font-size: 22px; color: #f5c542; margin-bottom: 6px; }
+  #loreCharRole { font-size: 13px; color: #93c5fd; font-weight: 700; margin-bottom: 12px; }
+  #loreStoryText {
+    font-size: 13.5px; line-height: 1.65; color: #e2e8f0;
+    background: rgba(0, 0, 0, 0.42); border-left: 3px solid #f5c542;
+    padding: 14px 16px; border-radius: 8px; margin-bottom: 16px; min-height: 120px;
+    white-space: pre-line;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="gameCanvas" width="1280" height="720"></canvas>
+
+<div id="topTitle"><span>Hoodies 990</span> — 990 Old Drive, Atlanta</div>
+
+<div id="hudLeft">
+  <div class="panel">
+    <div class="statRow"><span>Cash</span><span class="cashVal" id="cashDisplay">$250</span></div>
+    <div class="statRow"><span>Health</span><span id="healthText">100 / 100</span></div>
+    <div class="barBg"><div class="barFillHealth" id="healthBar"></div></div>
+    <div class="statRow" style="margin-top:8px;"><span>Rap Clout</span><span class="cloutVal" id="cloutText">0 / 100</span></div>
+    <div class="barBg"><div class="barFillClout" id="cloutBar"></div></div>
+  </div>
+
+  <div class="panel" id="objectiveBox">
+    <h3>Current Objective</h3>
+    <div id="objectiveText">Walk across to the blue 990 Rap Studio and drop a FREE Street Freestyle to start your buzz.</div>
+  </div>
+</div>
+
+<div id="hudRight">
+  <button class="btn" id="musicToggleBtn" type="button">BG Music: ON</button>
+  <button class="btn btnRoster" id="openRosterBtn" type="button">Frenchies Roster (Playing: Tykrese)</button>
+</div>
+
+<div id="toast"></div>
+<button id="interactPrompt" type="button">Press [E] to Enter 990 Old Drive Rap Studio</button>
+
+<div id="controlsHint">
+  <b>WASD / Arrows:</b> Move &nbsp;|&nbsp; <b>Space / Click:</b> Attack &nbsp;|&nbsp; <b>E:</b> Enter Studio &nbsp;|&nbsp; <b>F:</b> Frenchies Roster
+</div>
+
+<div id="minimapWrap">
+  <div id="minimapLabel">990 Old Drive Block Map</div>
+  <canvas id="minimapCanvas" width="190" height="190"></canvas>
+</div>
+
+<!-- Rap Studio Modal -->
+<div class="modalBackdrop" id="studioModal">
+  <div class="modalCard">
+    <h2>Hoodies 990 — Rap Studio</h2>
+    <p class="sub">Drop a track to boost your Rap Clout and spin an instrumental beat.</p>
+
+    <div class="trackOption">
+      <div class="trackInfo">
+        <h4>Street Freestyle</h4>
+        <span>Cost: FREE &bull; +15 Clout &bull; Brief Instrumental</span>
+      </div>
+      <button class="recordBtn" id="btnFreestyle" type="button">Drop Free</button>
+    </div>
+
+    <div class="trackOption">
+      <div class="trackInfo">
+        <h4>Official Block Mixtape</h4>
+        <span>Cost: $1,000 &bull; +35 Clout &bull; Brief Instrumental</span>
+      </div>
+      <button class="recordBtn" id="btnMixtape" type="button">$1,000</button>
+    </div>
+
+    <div class="trackOption">
+      <div class="trackInfo">
+        <h4>Debut Studio Album</h4>
+        <span>Cost: $1,000 &bull; +50 Clout &bull; Brief Instrumental</span>
+      </div>
+      <button class="recordBtn" id="btnAlbum" type="button">$1,000</button>
+    </div>
+
+    <button class="closeModalBtn" id="closeStudioBtn" type="button">Step Outside</button>
+  </div>
+</div>
+
+<!-- Frenchies Roster Modal -->
+<div class="modalBackdrop" id="rosterModal">
+  <div class="modalCard">
+    <h2>Frenchies Roster — 990 Old Drive</h2>
+    <p class="sub">You spawn as Tykrese Henneson. Unlock crew members with cash to trigger their lore and play as them!</p>
+    <div id="rosterList"></div>
+    <button class="closeModalBtn" id="closeRosterBtn" type="button">Back to the Block</button>
+  </div>
+</div>
+
+<!-- Lore Cutscene Modal -->
+<div class="modalBackdrop" id="loreModal">
+  <div class="modalCard">
+    <div class="loreBadge">Frenchies Lore</div>
+    <h2 id="loreCharName">Character Name</h2>
+    <div id="loreCharRole">Title / Role</div>
+    <div id="loreStoryText"></div>
+    <button class="recordBtn" style="width:100%; padding:11px; font-size:14px;" id="closeLoreBtn" type="button">Hit the Block</button>
+  </div>
+</div>
+
+<!-- Victory Modal -->
+<div class="modalBackdrop" id="victoryModal">
+  <div class="modalCard" style="text-align:center;">
+    <h2>Hoodies 990 — Superstar Status!</h2>
+    <p class="sub" style="margin-top:8px;">You reached 100/100 Rap Clout and put 990 Old Drive, Atlanta on the map!</p>
+    <button class="recordBtn" style="width:100%; padding:12px; font-size:15px;" id="keepPlayingBtn" type="button">Keep Roaming the Block</button>
+  </div>
+</div>
+
+<script>
+// --- 1. CORE UI & FRENCHIES ROSTER (ZERO EXTERNAL DEPENDENCIES SO IT NEVER CRASHES) ---
+var FRENCHIES_ROSTER = [
+  {
+    id: 'tykrese',
+    name: 'Tykrese Henneson ("Lil' Tyke")',
+    shortName: 'Tykrese',
+    role: 'Day-One Starter • Founder of the Frenchies',
+    cost: 0,
+    unlocked: true,
+    glb: 'character.glb',
+    color: '#f5c542',
+    lore: 'JANUARY 1976, 990 OLD DRIVE, ATLANTA, GEORGIA! TYKRESE HENNESON IS BORN TO FATHER "JUICE", ALONGSIDE HIS BROTHER KING-SAMA. ON HIS TENTH BIRTHDAY, JUICE IS SHOT TO DEATH BY PIERCE THE III, LOCAL KINGPIN, AND IS SENT TO LIVE WITH MOTHER "ALICE".
+
+WHILE LIVING IN CHICAGO, HE VISITS GRANDMOTHER "NATALIA" IN OLD DRIVE AND IS INTRODUCED TO THE "HOODIES GANG". NOVEMBER 1993, CHICAGO, ILLINOIS! TRAGEDY STRIKES AS TYKRESE MUST SHOOT LOCAL MONEY LAUNDERER ALEXANDER MICHELOBE, A MEMBER OF THE "1/4 GANG", WITH REVENGE EXACTED ON TYKRESE'S MOTHER AND KING-SAMA BY 1/4 "CEO" PIERCE.
+
+WITH CONTROL OVER THE HOODIES AND 1/4'S HE MERGES THEM INTO THE NEW "FRENCHIES". JULY 1996, TYKRESE MEETS FRENCH CANDLE SHOP OWNER "MARIANETTE LOUIS", AND AFTER A YEAR HE PROPOSES AND THEIR SON "DANNY" IS BORN, BUT AFTER TWO YEARS THEY DIVORCE OVER FINANCIAL PROBLEMS.
+
+REALIZING MARIANETTE MAY HAVE BEEN RIGHT, HE STARTS A RAP CAREER, AND RELEASES HIS FIRST MIXTAPE IN JANUARY 2000. NOW, HE TRIES TO GET FAMOUS...'
+  },
+  {
+    id: 'youngskeet',
+    name: 'Richard Chung ("Young Skeet")',
+    shortName: 'Young Skeet',
+    role: 'Former 1/4 Gang Member • Wilmington, DE to Atlanta',
+    cost: 400,
+    unlocked: false,
+    glb: 'youngskeet.glb',
+    color: '#38bdf8',
+    lore: 'MARCH 1972, RICHARD CHUNG IS BORN TO GANGBANGER "SENIOR SKEET" IN WILMINGTON, DELAWARE, MAINTAINING A STEADY SUBURBAN LIFE. AT THE AGE OF 20, HE IS RECRUITED INTO THE "1/4" GANG AFTER MOVING TO ATLANTA FOR COLLEGE. AT THE AGE OF 21, HE DROPS OUT OF THE GANG AND OUT OF SCHOOL, AND A BOUNTY IS PUT ON HIS HEAD BY THE "HOODIES GANG" NEWEST MEMBER, TYKRESE HENNESON, AND WHETHER OR NOT HE SURVIVES TYKRES IS UP TO YOU...'
+  },
+  {
+    id: 'marianette',
+    name: 'Marianette Louis',
+    shortName: 'Marianette',
+    role: 'Owner of "Je Suis Noire Et Belle" • Old Drive, Atlanta',
+    cost: 750,
+    unlocked: false,
+    glb: 'marianette.glb',
+    color: '#c084fc',
+    lore: 'DECEMBER 1977, MARIANETTE LOUIS IS BORN TO FATHER "REVEREND GABE" NEAR THE MICAH 5:2 CHURCH IN ATLANTA, GEORGIA. SHE GROWS UP NEAR AN UNSAFE ENVIRONMENT KNOWN AS OLD DRIVE, WHERE THE "HOODIES GANG" WAS STATIONED. SHE GROWS UP CELEBRATING AFRICAN-AMERICAN CULTURE, AND DECIDES TO LEAN INTO HER MIXED-RACE BACKGROUND. SOMETIME NEAR 1995, SHE OPENS "JE SUIS NOIRE ET BELLE", A FRENCH CANDLE SHOP. TWO YEARS AFTER THAT, SHE STARTS GROWING A FAMILY WITH GANGBANGER "LIL' TYKE" (TYKRESE HENNESON), BEFORE DIVORCING HIM IN 1999. WHETHER OR NOT SHE CAN LIVE AWAY FROM TYKE'S SHADOW IS UP TO YOU...'
+  },
+  {
+    id: 'pierce',
+    name: 'Pierce Johnson the III',
+    shortName: 'Pierce',
+    role: '1/4 Gang "CEO" & Kingpin • North Plaza, CA',
+    cost: 1200,
+    unlocked: false,
+    glb: 'pierce.glb',
+    color: '#f87171',
+    lore: 'PIERCE JOHNSON THE III IS BORN IN JULY 1980 IN NORTH PLAZA, CALIFORNIA. HE STARTS GETTING INVOLVED WITH THE 1/4 GANG AROUND AGE 10, AND AT AGE 12 IS SENT TO ROB HIS 7TH GRADE HOMEROOM TEACHER, SCARRING HIM MENTALLY. IN THE WINTER OF 1993, HE KILLS THE FAMILY OF RIVAL GANG MEMBER "LIL' TYKE", BUT IS SHOT ON THAT SAME DAY BY A FEW COPS, LANDING HIM 20 YEARS IN THE PENITENTIARY, BUT RUMOUR HAS IT HE'S PLOTTING A STATE-WIDE PRISON ESCAPE...'
+  }
+];
+
+var state = {
+  cash: 250,
+  health: 100,
+  maxHealth: 100,
+  clout: 0,
+  freestyleDone: false,
+  won: false,
+  attackTimer: 0,
+  waveTimer: 7,
+  activeMemberId: 'tykrese'
+};
+
+function getActiveMember() {
+  for (var i = 0; i < FRENCHIES_ROSTER.length; i++) {
+    if (FRENCHIES_ROSTER[i].id === state.activeMemberId) return FRENCHIES_ROSTER[i];
+  }
+  return FRENCHIES_ROSTER[0];
+}
+
+var toastTimer = null;
+function showToast(msg) {
+  var el = document.getElementById('toast');
+  el.textContent = msg;
+  el.style.opacity = '1';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function() { el.style.opacity = '0'; }, 3000);
+}
+
+// --- 2. AUDIO: music.wav WITH AUTOMATIC SYNTH FALLBACK + BRIEF BEAT ---
+var bgAudio = new Audio('music.wav');
+bgAudio.loop = true;
+bgAudio.volume = 0.5;
+var musicEnabled = true;
+var beatPlaying = false;
+var wavFailed = false;
+var fallbackLoopTimer = null;
+
+bgAudio.addEventListener('error', function() {
+  wavFailed = true;
+});
+
+function startFallbackSynthLoop() {
+  if (fallbackLoopTimer || !musicEnabled || beatPlaying) return;
+  var AudioCtx = window.AudioContext || window.webkitAudioContext;
+  if (!AudioCtx) return;
+  var ctx = new AudioCtx();
+  var notes = [196.00, 233.08, 261.63, 293.66, 233.08, 196.00, 174.61, 196.00];
+  var step = 0;
+  fallbackLoopTimer = setInterval(function() {
+    if (!musicEnabled || beatPlaying) return;
+    if (ctx.state === 'suspended') ctx.resume().catch(function(){});
+    var t = ctx.currentTime;
+    var osc = ctx.createOscillator();
+    var gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(notes[step % notes.length], t);
+    gain.gain.setValueAtTime(0.06, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.42);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(t); osc.stop(t + 0.45);
+    step++;
+  }, 480);
+}
+
+function ensureBgMusic() {
+  if (!musicEnabled || beatPlaying) return;
+  if (!wavFailed) {
+    bgAudio.play().catch(function() {
+      startFallbackSynthLoop();
+    });
+  } else {
+    startFallbackSynthLoop();
+  }
+}
+
+document.getElementById('musicToggleBtn').addEventListener('click', function() {
+  musicEnabled = !musicEnabled;
+  this.textContent = 'BG Music: ' + (musicEnabled ? 'ON' : 'OFF');
+  if (musicEnabled) {
+    ensureBgMusic();
+  } else {
+    bgAudio.pause();
+  }
+});
+
+function playBriefInstrumentalBeat() {
+  var AudioCtx = window.AudioContext || window.webkitAudioContext;
+  if (!AudioCtx) return;
+  var ctx = new AudioCtx();
+  beatPlaying = true;
+  bgAudio.pause();
+
+  var duration = 7.2;
+  var bpm = 136;
+  var stepTime = 60 / bpm / 2;
+  var totalSteps = Math.floor(duration / stepTime);
+  var now = ctx.currentTime + 0.05;
+  var melodyNotes = [261.63, 311.13, 392.00, 311.13, 233.08, 293.66, 349.23, 293.66];
+
+  for (var i = 0; i < totalSteps; i++) {
+    var t = now + i * stepTime;
+    if (i % 8 === 0 || i % 8 === 3 || i % 8 === 6) {
+      var osc = ctx.createOscillator();
+      var gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(115, t);
+      osc.frequency.exponentialRampToValueAtTime(42, t + 0.28);
+      gain.gain.setValueAtTime(0.38, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(t); osc.stop(t + 0.34);
+    }
+    if (i % 4 === 2) {
+      var bufSize = Math.floor(ctx.sampleRate * 0.14);
+      var buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+      var data = buf.getChannelData(0);
+      for (var s = 0; s < bufSize; s++) data[s] = (Math.random() * 2 - 1) * Math.exp(-s / (ctx.sampleRate * 0.04));
+      var noise = ctx.createBufferSource();
+      noise.buffer = buf;
+      var nGain = ctx.createGain();
+      nGain.gain.setValueAtTime(0.22, t);
+      nGain.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+      noise.connect(nGain); nGain.connect(ctx.destination);
+      noise.start(t);
+    }
+    if (i % 2 === 0) {
+      var freq = melodyNotes[(i / 2) % melodyNotes.length];
+      var synth = ctx.createOscillator();
+      var sGain = ctx.createGain();
+      synth.type = 'triangle';
+      synth.frequency.setValueAtTime(freq, t);
+      sGain.gain.setValueAtTime(0.11, t);
+      sGain.gain.exponentialRampToValueAtTime(0.001, t + stepTime * 1.8);
+      synth.connect(sGain); sGain.connect(ctx.destination);
+      synth.start(t); synth.stop(t + stepTime * 1.9);
+    }
+  }
+
+  setTimeout(function() {
+    beatPlaying = false;
+    ctx.close().catch(function(){});
+    ensureBgMusic();
+  }, duration * 1000 + 150);
+}
+
+// --- 3. HUD, ROSTER & LORE CUTSCENE HANDLERS ---
+function updateHUD() {
+  document.getElementById('cashDisplay').textContent = '$' + state.cash.toLocaleString();
+  document.getElementById('healthText').textContent = Math.max(0, Math.round(state.health)) + ' / ' + state.maxHealth;
+  document.getElementById('healthBar').style.width = Math.max(0, (state.health / state.maxHealth) * 100) + '%';
+  document.getElementById('cloutText').textContent = state.clout + ' / 100';
+  document.getElementById('cloutBar').style.width = Math.min(100, state.clout) + '%';
+
+  var active = getActiveMember();
+  document.getElementById('openRosterBtn').textContent = 'Frenchies Roster (Playing: ' + active.shortName + ')';
+
+  var objEl = document.getElementById('objectiveText');
+  if (state.clout >= 100) {
+    objEl.textContent = 'Objective Complete! ' + active.shortName + ' & the Frenchies put 990 Old Drive, Atlanta on the map.';
+  } else if (!state.freestyleDone) {
+    objEl.textContent = 'As Tykrese, walk across the street to the blue 990 Rap Studio and drop a FREE Street Freestyle (+15 Clout).';
+  } else if (state.cash < 1000) {
+    objEl.textContent = 'Collect cash stacks or fight rival crews around the courtyards to unlock Frenchies Roster members or save $1,000 for Mixtapes & Albums.';
+  } else {
+    objEl.textContent = 'You have $' + state.cash.toLocaleString() + '! Head into the 990 Rap Studio to drop a $1,000 Mixtape or Album.';
+  }
+
+  document.getElementById('btnMixtape').disabled = state.cash < 1000;
+  document.getElementById('btnAlbum').disabled = state.cash < 1000;
+}
+
+var loreTypingTimer = null;
+function showLoreCutscene(member) {
+  var loreModal = document.getElementById('loreModal');
+  document.getElementById('loreCharName').textContent = member.name;
+  document.getElementById('loreCharRole').textContent = member.role;
+  var storyEl = document.getElementById('loreStoryText');
+  storyEl.textContent = '';
+  loreModal.style.display = 'flex';
+
+  clearInterval(loreTypingTimer);
+  var idx = 0;
+  loreTypingTimer = setInterval(function() {
+    storyEl.textContent += member.lore.charAt(idx);
+    idx++;
+    if (idx >= member.lore.length) clearInterval(loreTypingTimer);
+  }, 10);
+}
+
+document.getElementById('closeLoreBtn').addEventListener('click', function() {
+  clearInterval(loreTypingTimer);
+  document.getElementById('loreModal').style.display = 'none';
+});
+
+function renderRosterModal() {
+  var listEl = document.getElementById('rosterList');
+  listEl.innerHTML = '';
+  FRENCHIES_ROSTER.forEach(function(member) {
+    var row = document.createElement('div');
+    row.className = 'trackOption';
+
+    var info = document.createElement('div');
+    info.className = 'trackInfo';
+    var h4 = document.createElement('h4');
+    h4.textContent = member.name + (member.id === 'tykrese' ? ' (Starter)' : '');
+    var span = document.createElement('span');
+    span.textContent = member.role + (member.unlocked ? ' • Unlocked' : ' • Unlock Cost: $' + member.cost.toLocaleString());
+    info.appendChild(h4);
+    info.appendChild(span);
+
+    var btns = document.createElement('div');
+    btns.style.display = 'flex';
+    btns.style.gap = '6px';
+
+    if (!member.unlocked) {
+      var buyBtn = document.createElement('button');
+      buyBtn.type = 'button';
+      buyBtn.className = 'recordBtn';
+      buyBtn.textContent = 'Buy $' + member.cost.toLocaleString();
+      buyBtn.disabled = state.cash < member.cost;
+      buyBtn.addEventListener('click', function() {
+        if (state.cash < member.cost) return;
+        state.cash -= member.cost;
+        member.unlocked = true;
+        state.activeMemberId = member.id;
+        syncPlayerGLB();
+        updateHUD();
+        document.getElementById('rosterModal').style.display = 'none';
+        showLoreCutscene(member);
+      });
+      btns.appendChild(buyBtn);
+    } else {
+      var isCurrent = state.activeMemberId === member.id;
+      var playBtn = document.createElement('button');
+      playBtn.type = 'button';
+      playBtn.className = 'recordBtn ' + (isCurrent ? 'active' : 'unlocked');
+      playBtn.textContent = isCurrent ? 'Active' : 'Play';
+      playBtn.addEventListener('click', function() {
+        state.activeMemberId = member.id;
+        syncPlayerGLB();
+        updateHUD();
+        renderRosterModal();
+        showToast('Playing as ' + member.shortName + '!');
+      });
+
+      var loreBtn = document.createElement('button');
+      loreBtn.type = 'button';
+      loreBtn.className = 'btn';
+      loreBtn.textContent = 'Lore';
+      loreBtn.addEventListener('click', function() {
+        document.getElementById('rosterModal').style.display = 'none';
+        showLoreCutscene(member);
+      });
+
+      btns.appendChild(playBtn);
+      btns.appendChild(loreBtn);
+    }
+
+    row.appendChild(info);
+    row.appendChild(btns);
+    listEl.appendChild(row);
+  });
+}
+
+function openRoster() {
+  renderRosterModal();
+  document.getElementById('rosterModal').style.display = 'flex';
+}
+
+document.getElementById('openRosterBtn').addEventListener('click', openRoster);
+document.getElementById('closeRosterBtn').addEventListener('click', function() {
+  document.getElementById('rosterModal').style.display = 'none';
+});
+
+// --- 4. GUARANTEED 2D TOWN CANVAS + OPTIONAL 3D GLB OVERLAY ---
+var canvas = document.getElementById('gameCanvas');
+var ctx = canvas.getContext('2d');
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth || document.documentElement.clientWidth || 1280;
+  canvas.height = window.innerHeight || document.documentElement.clientHeight || 720;
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+var WORLD_SIZE = 3200;
+var player = { x: 1460, y: 1620, speed: 290, facingX: 1, facingY: 0 };
+var HOME_RECT = { x: 1320, y: 1540, w: 150, h: 150 };
+var STUDIO_RECT = { x: 1690, y: 1540, w: 160, h: 150 };
+var STUDIO_DOOR = { x: 1680, y: 1615 };
+
+var buildings = [
+  { x: HOME_RECT.x, y: HOME_RECT.y, w: HOME_RECT.w, h: HOME_RECT.h, type: 'home', label: '990 OLD DRIVE' },
+  { x: STUDIO_RECT.x, y: STUDIO_RECT.y, w: STUDIO_RECT.w, h: STUDIO_RECT.h, type: 'studio', label: '990 RAP STUDIO' }
+];
+
+// Parkway Gardens-style U-shaped brick courtyard complexes across the town
+function addCourtyardComplex(cx, cy, flipRight) {
+  var dir = flipRight ? 1 : -1;
+  buildings.push({ x: cx + dir * 180, y: cy - 220, w: 90, h: 440, type: 'apt', label: '' });
+  buildings.push({ x: cx - 120, y: cy - 220, w: 300, h: 90, type: 'apt', label: '' });
+  buildings.push({ x: cx - 120, y: cy + 130, w: 300, h: 90, type: 'apt', label: '' });
+}
+
+addCourtyardComplex(960, 1050, false);
+addCourtyardComplex(960, 2150, false);
+addCourtyardComplex(2240, 1050, true);
+addCourtyardComplex(2240, 2150, true);
+addCourtyardComplex(960, 460, false);
+addCourtyardComplex(2240, 2740, true);
+
+var roads = [
+  { x: 1510, y: 0, w: 180, h: WORLD_SIZE },   // Old Drive (North-South)
+  { x: 0, y: 740, w: WORLD_SIZE, h: 150 },    // North Cross St
+  { x: 0, y: 2320, w: WORLD_SIZE, h: 150 },   // South Cross St
+  { x: 260, y: 0, w: 140, h: WORLD_SIZE },    // West Perimeter Ave
+  { x: 2800, y: 0, w: 140, h: WORLD_SIZE }    // East Perimeter Ave
+];
+
+var cashStacks = [
+  { x: 1560, y: 1460, amt: 200 },
+  { x: 1620, y: 1750, amt: 200 },
+  { x: 1020, y: 1050, amt: 250 },
+  { x: 2180, y: 1050, amt: 250 },
+  { x: 1020, y: 2150, amt: 300 },
+  { x: 2180, y: 2150, amt: 300 },
+  { x: 1600, y: 810, amt: 250 },
+  { x: 1600, y: 2390, amt: 250 }
+];
+
+var enemies = [];
+var SPAWN_POINTS = [
+  { x: 320, y: 815 }, { x: 2860, y: 815 },
+  { x: 320, y: 2395 }, { x: 2860, y: 2395 },
+  { x: 1600, y: 120 }, { x: 1600, y: 3080 }
+];
+
+var GANG_INFO = [
+  { name: '1/4 Crew', color: '#ef4444', glb: 'pierce.glb' },
+  { name: 'Rival', color: '#a855f7', glb: 'marianette.glb' },
+  { name: 'Opps', color: '#38bdf8', glb: 'youngskeet.glb' }
+];
+
+function spawnGangMember() {
+  if (enemies.length >= 10) return;
+  var sp = SPAWN_POINTS[Math.floor(Math.random() * SPAWN_POINTS.length)];
+  var info = GANG_INFO[Math.floor(Math.random() * GANG_INFO.length)];
+  enemies.push({
+    x: sp.x + (Math.random() - 0.5) * 60,
+    y: sp.y + (Math.random() - 0.5) * 60,
+    hp: 50,
+    speed: 145 + Math.random() * 45,
+    color: info.color,
+    glb: info.glb,
+    hitCooldown: 0,
+    wanderAngle: Math.random() * Math.PI * 2,
+    wanderTimer: 2 + Math.random() * 3
+  });
+}
+
+for (var g = 0; g < 4; g++) spawnGangMember();
+
+function canWalk(nx, ny) {
+  if (nx < 40 || nx > WORLD_SIZE - 40 || ny < 40 || ny > WORLD_SIZE - 40) return false;
+  for (var i = 0; i < buildings.length; i++) {
+    var b = buildings[i];
+    if (nx > b.x - 16 && nx < b.x + b.w + 16 && ny > b.y - 16 && ny < b.y + b.h + 16) return false;
+  }
+  return true;
+}
+
+// --- 5. STUDIO & COMBAT CONTROLS ---
+function isNearStudio() {
+  return Math.hypot(player.x - STUDIO_DOOR.x, player.y - STUDIO_DOOR.y) <= 85;
+}
+
+function tryEnterStudio() {
+  if (isNearStudio()) {
+    updateHUD();
+    document.getElementById('studioModal').style.display = 'flex';
+  }
+}
+
+document.getElementById('interactPrompt').addEventListener('click', tryEnterStudio);
+document.getElementById('closeStudioBtn').addEventListener('click', function() {
+  document.getElementById('studioModal').style.display = 'none';
+});
+document.getElementById('keepPlayingBtn').addEventListener('click', function() {
+  document.getElementById('victoryModal').style.display = 'none';
+});
+
+function releaseRecord(title, cost, cloutGain) {
+  if (state.cash < cost) {
+    showToast('Not enough cash! You need $' + cost.toLocaleString() + '.');
+    return;
+  }
+  state.cash -= cost;
+  state.clout = Math.min(100, state.clout + cloutGain);
+  if (cost === 0) state.freestyleDone = true;
+  document.getElementById('studioModal').style.display = 'none';
+  updateHUD();
+  showToast(getActiveMember().shortName + ' released "' + title + '" (+' + cloutGain + ' Clout)!');
+  playBriefInstrumentalBeat();
+
+  if (state.clout >= 100 && !state.won) {
+    state.won = true;
+    setTimeout(function() {
+      document.getElementById('victoryModal').style.display = 'flex';
+    }, 900);
+  }
+}
+
+document.getElementById('btnFreestyle').addEventListener('click', function() {
+  releaseRecord('990 Street Freestyle', 0, 15);
+});
+document.getElementById('btnMixtape').addEventListener('click', function() {
+  releaseRecord('Frenchies Block Mixtape', 1000, 35);
+});
+document.getElementById('btnAlbum').addEventListener('click', function() {
+  releaseRecord('Hoodies 990 Album', 1000, 50);
+});
+
+function performAttack() {
+  if (state.attackTimer > 0) return;
+  state.attackTimer = 0.25;
+  for (var i = enemies.length - 1; i >= 0; i--) {
+    var en = enemies[i];
+    var dx = en.x - player.x;
+    var dy = en.y - player.y;
+    var dist = Math.hypot(dx, dy);
+    if (dist <= 85) {
+      en.hp -= 25;
+      var kx = en.x + (dx / (dist || 1)) * 35;
+      var ky = en.y + (dy / (dist || 1)) * 35;
+      if (canWalk(kx, ky)) { en.x = kx; en.y = ky; }
+      if (en.hp <= 0) {
+        cashStacks.push({ x: en.x, y: en.y, amt: 250 });
+        enemies.splice(i, 1);
+        showToast('Rival down! Grab the $250 cash drop.');
+      }
+    }
+  }
+}
+
+var keys = {};
+window.addEventListener('keydown', function(e) {
+  keys[e.code] = true;
+  ensureBgMusic();
+  if (e.code === 'Space') performAttack();
+  if (e.code === 'KeyE') tryEnterStudio();
+  if (e.code === 'KeyF') openRoster();
+});
+window.addEventListener('keyup', function(e) {
+  keys[e.code] = false;
+});
+canvas.addEventListener('mousedown', function() {
+  ensureBgMusic();
+  performAttack();
+});
+
+// --- 6. OPTIONAL THREE.JS GLB SPRITE RENDERER (FAIL-SAFE) ---
+var glbReady = false;
+var glbSnapshots = {};
+function syncPlayerGLB() {}
+
+function initGLBRenderer() {
+  if (typeof THREE === 'undefined' || typeof THREE.GLTFLoader === 'undefined') return;
+  try {
+    var offCanvas = document.createElement('canvas');
+    offCanvas.width = 128;
+    offCanvas.height = 128;
+    var r = new THREE.WebGLRenderer({ canvas: offCanvas, alpha: true, antialias: true });
+    var s = new THREE.Scene();
+    var c = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+    c.position.set(0, 1.4, 3.8);
+    c.lookAt(0, 1.1, 0);
+    s.add(new THREE.AmbientLight(0xffffff, 1.2));
+    var dl = new THREE.DirectionalLight(0xffffff, 1.0);
+    dl.position.set(3, 6, 4);
+    s.add(dl);
+
+    var loader = new THREE.GLTFLoader();
+    ['character.glb', 'youngskeet.glb', 'pierce.glb', 'marianette.glb'].forEach(function(file) {
+      loader.load(file, function(gltf) {
+        var model = gltf.scene;
+        var box = new THREE.Box3().setFromObject(model);
+        var size = new THREE.Vector3();
+        box.getSize(size);
+        var maxDim = Math.max(size.x, size.y, size.z) || 1;
+        model.scale.setScalar(2.2 / maxDim);
+        var b2 = new THREE.Box3().setFromObject(model);
+        model.position.y = -b2.min.y;
+        s.add(model);
+        r.render(s, c);
+        var img = new Image();
+        img.src = offCanvas.toDataURL();
+        glbSnapshots[file] = img;
+        glbReady = true;
+        s.remove(model);
+      });
+    });
+  } catch (err) {}
+}
+
+var s1 = document.createElement('script');
+s1.src = 'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js';
+s1.onload = function() {
+  var s2 = document.createElement('script');
+  s2.src = 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js';
+  s2.onload = initGLBRenderer;
+  document.head.appendChild(s2);
+};
+document.head.appendChild(s1);
+
+// --- 7. MINIMAP & MAIN RENDER LOOP ---
+var miniCanvas = document.getElementById('minimapCanvas');
+var mCtx = miniCanvas.getContext('2d');
+
+function drawMinimap() {
+  var W = miniCanvas.width;
+  var H = miniCanvas.height;
+  mCtx.fillStyle = '#1b2b1e';
+  mCtx.fillRect(0, 0, W, H);
+
+  var scale = W / WORLD_SIZE;
+
+  mCtx.fillStyle = '#334155';
+  roads.forEach(function(r) {
+    mCtx.fillRect(r.x * scale, r.y * scale, Math.max(2, r.w * scale), Math.max(2, r.h * scale));
+  });
+
+  buildings.forEach(function(b) {
+    if (b.type === 'home') mCtx.fillStyle = '#ef4444';
+    else if (b.type === 'studio') mCtx.fillStyle = '#3b82f6';
+    else mCtx.fillStyle = '#9a5b46';
+    mCtx.fillRect(b.x * scale, b.y * scale, Math.max(2, b.w * scale), Math.max(2, b.h * scale));
+  });
+
+  mCtx.fillStyle = '#4ade80';
+  cashStacks.forEach(function(c) {
+    mCtx.beginPath();
+    mCtx.arc(c.x * scale, c.y * scale, 2.5, 0, Math.PI * 2);
+    mCtx.fill();
+  });
+
+  mCtx.fillStyle = '#f87171';
+  enemies.forEach(function(en) {
+    mCtx.beginPath();
+    mCtx.arc(en.x * scale, en.y * scale, 2.8, 0, Math.PI * 2);
+    mCtx.fill();
+  });
+
+  mCtx.fillStyle = '#fde047';
+  mCtx.beginPath();
+  mCtx.arc(player.x * scale, player.y * scale, 4, 0, Math.PI * 2);
+  mCtx.fill();
+  mCtx.strokeStyle = '#000';
+  mCtx.lineWidth = 1.2;
+  mCtx.stroke();
+}
+
+function drawCharacter(screenX, screenY, color, label, glbFile) {
+  var snap = glbSnapshots[glbFile];
+  if (snap && snap.complete && snap.naturalWidth > 0) {
+    ctx.drawImage(snap, screenX - 32, screenY - 46, 64, 64);
+  } else {
+    // Shadow
+    ctx.fillStyle = 'rgba(0,0,0,0.35)';
+    ctx.beginPath();
+    ctx.ellipse(screenX, screenY + 14, 15, 7, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Hoodie Body
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(screenX, screenY, 15, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = '#0f172a';
+    ctx.stroke();
+
+    // Head
+    ctx.fillStyle = '#8d5524';
+    ctx.beginPath();
+    ctx.arc(screenX, screenY - 11, 9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 11px Segoe UI, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(label, screenX, screenY - 26);
+}
+
+var lastTime = performance.now();
+updateHUD();
+showToast('Spawned at 990 Old Drive as Tykrese Henneson');
+
+function loop(now) {
+  requestAnimationFrame(loop);
+  var dt = Math.min((now - lastTime) / 1000, 0.05);
+  lastTime = now;
+
+  if (state.attackTimer > 0) state.attackTimer -= dt;
+
+  // Player movement
+  var mx = 0, my = 0;
+  if (keys['KeyW'] || keys['ArrowUp']) my -= 1;
+  if (keys['KeyS'] || keys['ArrowDown']) my += 1;
+  if (keys['KeyA'] || keys['ArrowLeft']) mx -= 1;
+  if (keys['KeyD'] || keys['ArrowRight']) mx += 1;
+
+  if (mx !== 0 || my !== 0) {
+    var len = Math.hypot(mx, my) || 1;
+    mx /= len; my /= len;
+    var nx = player.x + mx * player.speed * dt;
+    var ny = player.y + my * player.speed * dt;
+    if (canWalk(nx, player.y)) player.x = nx;
+    if (canWalk(player.x, ny)) player.y = ny;
+  }
+
+  // Subtle gang waves
+  state.waveTimer -= dt;
+  if (state.waveTimer <= 0) {
+    spawnGangMember();
+    spawnGangMember();
+    state.waveTimer = 11 + Math.random() * 6;
+  }
+
+  // Enemy AI
+  enemies.forEach(function(en) {
+    if (en.hitCooldown > 0) en.hitCooldown -= dt;
+    var dx = player.x - en.x;
+    var dy = player.y - en.y;
+    var dist = Math.hypot(dx, dy);
+    var vx = 0, vy = 0;
+
+    if (dist < 460) {
+      vx = dx / (dist || 1);
+      vy = dy / (dist || 1);
+      if (dist < 32 && en.hitCooldown <= 0) {
+        en.hitCooldown = 1.1;
+        state.health -= 8;
+        if (state.health <= 0) {
+          state.health = state.maxHealth;
+          state.cash = Math.max(0, state.cash - 100);
+          player.x = 1460; player.y = 1620;
+          showToast('Knocked out! Respawned at 990 Old Drive (-$100).');
+        }
+        updateHUD();
+      }
+    } else {
+      en.wanderTimer -= dt;
+      if (en.wanderTimer <= 0) {
+        en.wanderAngle = Math.random() * Math.PI * 2;
+        en.wanderTimer = 2.5 + Math.random() * 3;
+      }
+      vx = Math.cos(en.wanderAngle) * 0.45;
+      vy = Math.sin(en.wanderAngle) * 0.45;
+    }
+
+    var enx = en.x + vx * en.speed * dt;
+    var eny = en.y + vy * en.speed * dt;
+    if (canWalk(enx, en.y)) en.x = enx;
+    if (canWalk(en.x, eny)) en.y = eny;
+  });
+
+  // Cash collection
+  for (var i = cashStacks.length - 1; i >= 0; i--) {
+    var c = cashStacks[i];
+    if (Math.hypot(player.x - c.x, player.y - c.y) < 36) {
+      state.cash += c.amt;
+      cashStacks.splice(i, 1);
+      updateHUD();
+      showToast('Picked up $' + c.amt + '!');
+    }
+  }
+
+  document.getElementById('interactPrompt').style.display = isNearStudio() ? 'block' : 'none';
+
+  // --- RENDER WORLD ---
+  var camX = player.x - canvas.width / 2;
+  var camY = player.y - canvas.height / 2;
+
+  ctx.fillStyle = '#243b28';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // Roads & Yellow Lines
+  roads.forEach(function(r) {
+    ctx.fillStyle = '#272a33';
+    ctx.fillRect(r.x - camX, r.y - camY, r.w, r.h);
+  });
+
+  ctx.strokeStyle = '#facc15';
+  ctx.lineWidth = 4;
+  ctx.setLineDash([24, 24]);
+  ctx.beginPath();
+  ctx.moveTo(1600 - camX, -camY);
+  ctx.lineTo(1600 - camX, WORLD_SIZE - camY);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Street Label
+  ctx.fillStyle = 'rgba(255,255,255,0.28)';
+  ctx.font = 'bold 16px Segoe UI, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('990 OLD DRIVE, ATLANTA', 1600 - camX, 1510 - camY);
+
+  // Glowing Gold Studio Entrance Pad
+  ctx.fillStyle = 'rgba(245, 197, 66, 0.35)';
+  ctx.beginPath();
+  ctx.arc(STUDIO_DOOR.x - camX, STUDIO_DOOR.y - camY, 34, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#f5c542';
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+
+  // Buildings
+  buildings.forEach(function(b) {
+    var bx = b.x - camX;
+    var by = b.y - camY;
+    if (b.type === 'home') ctx.fillStyle = '#b91c1c';
+    else if (b.type === 'studio') ctx.fillStyle = '#1d4ed8';
+    else ctx.fillStyle = '#7c3f2c';
+
+    ctx.fillRect(bx, by, b.w, b.h);
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(bx, by, b.w, b.h);
+
+    if (b.label) {
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold 13px Segoe UI, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(b.label, bx + b.w / 2, by + b.h / 2 + 5);
+    }
+  });
+
+  // Cash Stacks
+  cashStacks.forEach(function(c) {
+    var cx = c.x - camX;
+    var cy = c.y - camY;
+    ctx.fillStyle = '#22c55e';
+    ctx.fillRect(cx - 12, cy - 7, 24, 14);
+    ctx.strokeStyle = '#052e16';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(cx - 12, cy - 7, 24, 14);
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 10px Segoe UI, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('$', cx, cy + 3.5);
+  });
+
+  // Attack Swing Ring
+  if (state.attackTimer > 0) {
+    ctx.strokeStyle = 'rgba(245, 197, 66, 0.85)';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(player.x - camX, player.y - camY, 68, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  // NPC Gang Enemies
+  enemies.forEach(function(en) {
+    drawCharacter(en.x - camX, en.y - camY, en.color, 'Rival', en.glb);
+  });
+
+  // Active Player (Starts as Tykrese)
+  var active = getActiveMember();
+  drawCharacter(player.x - camX, player.y - camY, active.color, active.shortName, active.glb);
+
+  drawMinimap();
+}
+
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
